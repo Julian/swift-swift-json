@@ -19,6 +19,6 @@ RUN swift build -c release --static-swift-stdlib \
  && cp "$BIN/BowtieSwiftJSON" /harness/ \
  && cp -R "$BIN"/*.resources /harness/
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 COPY --from=build /harness /harness
 CMD ["/harness/BowtieSwiftJSON"]
