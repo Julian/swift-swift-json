@@ -1,4 +1,4 @@
-FROM swift:6.2-noble AS build
+FROM swift:6.4-noble AS build
 WORKDIR /app
 COPY Package.swift Package.resolved ./
 RUN swift package resolve
