@@ -44,9 +44,9 @@ jobs:
       contents: read
     env:
       IMAGE: localhost/swift-swift-json
-      # The annotation suite gates once a Swift-JSON release contains the
-      # contentSchema and propertyNames fixes (ThorFuchs/Swift-JSON#221).
-      GATE_ANNOTATIONS: "false"
+      # Swift-JSON 1.14.1 passes the whole annotation suite
+      # (ThorFuchs/Swift-JSON#221), so a failure there fails the job.
+      GATE_ANNOTATIONS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
