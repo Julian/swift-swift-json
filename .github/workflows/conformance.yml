@@ -1,0 +1,97 @@
+# Run the official JSON Schema test suites against this harness with Bowtie.
+#
+# build.yml (Bowtie's shared harness workflow) only smoke-tests the image.
+# This workflow runs the full Draft 2020-12 validation suite and the
+# annotation suite, writes both reports to the job summary and keeps the raw
+# reports as an artifact. The weekly run picks up new suite cases and new
+# Swift-JSON releases.
+name: Conformance
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  lint:
+    name: swift-format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: swift:6.2-noble
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift format lint --strict --recursive Sources
+
+  conformance:
+    name: Draft 2020-12 suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      IMAGE: localhost/swift-swift-json
+      # The annotation suite gates once a Swift-JSON release contains the
+      # contentSchema and propertyNames fixes (ThorFuchs/Swift-JSON#221).
+      GATE_ANNOTATIONS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Bowtie
+        uses: bowtie-json-schema/bowtie@3da858b058af9475e47df294a68125bd8bb57144 # main
+
+      - name: Build the harness image
+        run: docker build --tag "${IMAGE}" .
+
+      - name: Run the validation suite
+        run: |
+          bowtie suite -i "${IMAGE}" 2020-12 > validation.jsonl
+          bowtie summary --show failures --format json validation.jsonl | tee validation-failures.json
+
+      - name: Run the annotation suite
+        run: |
+          bowtie annotation-suite -i "${IMAGE}" 2020-12 > annotations.jsonl
+          bowtie summary --show failures --format json annotations.jsonl | tee annotation-failures.json
+
+      - name: Summarize
+        run: |
+          {
+            echo "## Draft 2020-12"
+            echo
+            echo "| Suite | Failed | Errored | Skipped |"
+            echo "|---|---|---|---|"
+            for suite in validation annotation; do
+              jq -r --arg suite "$suite" '.[0][1] | "| \($suite) | \(.failed) | \(.errored) | \(.skipped) |"' "${suite}-failures.json"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: bowtie-reports
+          path: "*.jsonl"
+          if-no-files-found: ignore
+
+      - name: Require a clean validation suite
+        run: |
+          jq -e '.[0][1] | .failed == 0 and .errored == 0' validation-failures.json
+
+      - name: Require a clean annotation suite
+        if: env.GATE_ANNOTATIONS == 'true'
+        run: |
+          jq -e '.[0][1] | .failed == 0 and .errored == 0' annotation-failures.json

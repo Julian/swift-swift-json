@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wrong validation result or other Swift-JSON bug
+    url: https://github.com/ThorFuchs/Swift-JSON/issues
+    about: Results come from Swift-JSON; please report them there.
+  - name: Security vulnerability
+    url: https://github.com/ThorFuchs/swift-swift-json/security/advisories/new
+    about: Report privately; see SECURITY.md.
+  - name: Bowtie itself
+    url: https://github.com/bowtie-json-schema/bowtie/issues
+    about: Problems in Bowtie, its CLI or bowtie.report.

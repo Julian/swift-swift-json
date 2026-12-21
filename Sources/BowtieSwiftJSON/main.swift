@@ -6,7 +6,7 @@ import Foundation
 import JSON
 import JSONSchema
 
-let draft2020_12 = "https://json-schema.org/draft/2020-12/schema"
+let draft202012 = "https://json-schema.org/draft/2020-12/schema"
 
 struct HarnessError: Error, CustomStringConvertible {
   let description: String
@@ -53,7 +53,7 @@ func startResponse() throws -> JSON {
         ("homepage", "https://github.com/ThorFuchs/Swift-JSON"),
         ("issues", "https://github.com/ThorFuchs/Swift-JSON/issues"),
         ("source", "https://github.com/ThorFuchs/Swift-JSON"),
-        ("dialects", .array([.string(draft2020_12)])),
+        ("dialects", .array([.string(draft202012)])),
         ("os", .string(operatingSystem())),
         ("os_version", .string(ProcessInfo.processInfo.operatingSystemVersionString)),
         ("language_version", string(swiftVersion)),
@@ -90,7 +90,8 @@ func annotation(_ item: JSONEvaluationAnnotation) throws -> JSON {
 
 /// Writes a JSON Pointer as a URI fragment (RFC 6901, section 6).
 func fragment(_ pointer: String) -> String {
-  let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~!$&'()*+,;=:@/?".utf8)
+  let allowed = Set(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~!$&'()*+,;=:@/?".utf8)
   var result = "#"
   for byte in pointer.utf8 {
     if allowed.contains(byte) {

@@ -20,7 +20,11 @@ permissions: {}
 jobs:
   report:
     # The template itself has no real harness image to report on.
-    if: github.repository != 'bowtie-json-schema/test-harness-template'
+    # The scheduled report feeds bowtie.report, which only collects harnesses in the
+    # bowtie-json-schema organization. Elsewhere it runs on demand only.
+    if: >
+      github.repository != 'bowtie-json-schema/test-harness-template'
+      && (github.repository_owner == 'bowtie-json-schema' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: write # to publish the report release
       packages: read # to pull the harness's own image

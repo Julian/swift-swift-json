@@ -20,3 +20,10 @@ repos:
     - id: zizmor
 
   # add test harness specific hooks
+  - repo: local
+    hooks:
+      - id: swift-format
+        name: swift-format lint
+        entry: swift format lint --strict --recursive
+        language: system
+        types: [swift]
