@@ -24,7 +24,7 @@ Draft 2020-12, Bowtie 2026.11.4, JSON Schema Test Suite `58cec05`, run locally o
 | Suite | Tests | Result |
 |---|---:|---|
 | Validation, required | 1390 | all pass |
-| Annotations | 55 | all pass (Swift-JSON 1.14.1 or later) |
+| Annotations | 55 | all pass |
 | Validation, optional | 185 | 160 pass; the rest are expected, see below |
 
 The optional failures have known causes:

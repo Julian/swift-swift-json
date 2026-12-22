@@ -44,7 +44,7 @@ jobs:
       contents: read
     env:
       IMAGE: localhost/swift-swift-json
-      # Swift-JSON 1.14.1 passes the whole annotation suite
+      # Swift-JSON 1.14.1 and 2.0.1 pass the whole annotation suite
       # (ThorFuchs/Swift-JSON#221), so a failure there fails the job.
       GATE_ANNOTATIONS: "true"
     steps:
