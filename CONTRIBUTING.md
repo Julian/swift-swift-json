@@ -26,13 +26,14 @@ most changes are small.
 
 ```sh
 swift format lint --strict --recursive Sources
+git clone --depth 1 https://github.com/json-schema-org/JSON-Schema-Test-Suite suite
 docker build -t localhost/swift-swift-json .
-bowtie suite -i localhost/swift-swift-json 2020-12 | bowtie summary --show failures
-bowtie annotation-suite -i localhost/swift-swift-json 2020-12 | bowtie summary --show failures
+bowtie suite -i localhost/swift-swift-json --dialect 2020-12 suite/validation/tests | bowtie summary --show failures
+bowtie annotation-suite -i localhost/swift-swift-json --dialect 2020-12 suite/annotations/tests | bowtie summary --show failures
 ```
 
 CI runs the same checks: `build.yml` builds and smoke-tests the image with
-Bowtie's shared harness workflow, and `conformance.yml` runs both suites.
+Bowtie's shared harness workflow, and `conformance.yml` runs the required, optional and annotation suites.
 
 ## Commits and pull requests
 
