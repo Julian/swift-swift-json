@@ -52,6 +52,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # Bowtie can fetch the suite itself, but it does so through the
+      # unauthenticated GitHub API and hits its rate limit on shared runners.
+      # A git checkout has no such limit and records the suite commit.
+      - name: Check out the JSON Schema Test Suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: json-schema-org/JSON-Schema-Test-Suite
+          path: suite
+          persist-credentials: false
+
       - name: Install Bowtie
         uses: bowtie-json-schema/bowtie@3da858b058af9475e47df294a68125bd8bb57144 # main
 
@@ -60,23 +70,35 @@ jobs:
 
       - name: Run the validation suite
         run: |
-          bowtie suite -i "${IMAGE}" 2020-12 > validation.jsonl
+          bowtie suite -i "${IMAGE}" --dialect 2020-12 suite/validation/tests > validation.jsonl
           bowtie summary --show failures --format json validation.jsonl | tee validation-failures.json
+
+      - name: Run the optional validation tests
+        run: |
+          bowtie suite -i "${IMAGE}" --dialect 2020-12 suite/validation/tests/optional > optional.jsonl
+          bowtie summary --show failures --format json optional.jsonl | tee optional-failures.json
 
       - name: Run the annotation suite
         run: |
-          bowtie annotation-suite -i "${IMAGE}" 2020-12 > annotations.jsonl
+          bowtie annotation-suite -i "${IMAGE}" --dialect 2020-12 suite/annotations/tests > annotations.jsonl
           bowtie summary --show failures --format json annotations.jsonl | tee annotation-failures.json
 
       - name: Summarize
         run: |
+          count() { jq -s '[.[] | .case.tests // [] | length] | add' "$1"; }
+          version=$(head -n 1 validation.jsonl | jq -r '.implementations[].version')
+          gate=no; [ "${GATE_ANNOTATIONS}" = true ] && gate=yes
           {
             echo "## Draft 2020-12"
             echo
-            echo "| Suite | Failed | Errored | Skipped |"
-            echo "|---|---|---|---|"
-            for suite in validation annotation; do
-              jq -r --arg suite "$suite" '.[0][1] | "| \($suite) | \(.failed) | \(.errored) | \(.skipped) |"' "${suite}-failures.json"
+            echo "Swift-JSON ${version}, JSON Schema Test Suite \`$(git -C suite rev-parse --short HEAD)\`"
+            echo
+            echo "| Suite | Tests | Failed | Errored | Gate |"
+            echo "|---|---:|---:|---:|---|"
+            for row in "validation:validation:yes" "optional:optional:no, expected failures" "annotation:annotations:${gate}"; do
+              IFS=: read -r name file gate <<< "$row"
+              jq -r --arg name "$name" --arg tests "$(count "${file}.jsonl")" --arg gate "$gate" \
+                '.[0][1] | "| \($name) | \($tests) | \(.failed) | \(.errored) | \($gate) |"' "${name}-failures.json"
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
