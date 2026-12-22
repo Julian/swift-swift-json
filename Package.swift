@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
   name: "BowtieSwiftJSON",
   dependencies: [
-    .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.1")
+    .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.1")
   ],
   targets: [
     .executableTarget(
