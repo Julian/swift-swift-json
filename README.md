@@ -1,7 +1,7 @@
 # swift-swift-json
 
-[![Conformance](https://github.com/ThorFuchs/swift-swift-json/actions/workflows/conformance.yml/badge.svg)](https://github.com/ThorFuchs/swift-swift-json/actions/workflows/conformance.yml)
-[![Rebuild Bowtie Image](https://github.com/ThorFuchs/swift-swift-json/actions/workflows/build.yml/badge.svg)](https://github.com/ThorFuchs/swift-swift-json/actions/workflows/build.yml)
+[![Conformance](https://github.com/bowtie-json-schema/swift-swift-json/actions/workflows/conformance.yml/badge.svg)](https://github.com/bowtie-json-schema/swift-swift-json/actions/workflows/conformance.yml)
+[![Rebuild Bowtie Image](https://github.com/bowtie-json-schema/swift-swift-json/actions/workflows/build.yml/badge.svg)](https://github.com/bowtie-json-schema/swift-swift-json/actions/workflows/build.yml)
 [![Swift 6.2+](https://img.shields.io/badge/Swift-6.2%2B-F05138.svg)](https://www.swift.org)
 [![Swift-JSON 2.0.1](https://img.shields.io/badge/Swift--JSON-2.0.1-F05138.svg)](https://github.com/ThorFuchs/Swift-JSON/releases/tag/2.0.1)
 [![JSON Schema 2020-12](https://img.shields.io/badge/JSON%20Schema-2020--12-blue.svg)](https://json-schema.org/draft/2020-12)
@@ -18,9 +18,10 @@ against many implementations and publishes the results at
 Swift-JSON: it reads Bowtie's requests on standard input, validates with
 Swift-JSON's `JSONSchema` product and writes the results to standard output.
 
-Swift-JSON has been proposed for bowtie.report in
-[bowtie-json-schema/bowtie#3233](https://github.com/bowtie-json-schema/bowtie/issues/3233).
-Until it is listed there, the numbers below come from this repository's CI.
+This harness is part of the Bowtie organization
+([bowtie-json-schema/bowtie#3233](https://github.com/bowtie-json-schema/bowtie/issues/3233)).
+Until Swift-JSON shows up on bowtie.report, the numbers below come from this
+repository's CI.
 
 ## Results
 
@@ -44,7 +45,7 @@ The optional failures have known causes:
   harness as the same number. Swift-JSON compares decimals exactly and passes
   these tests when it receives the original text.
 
-The [Conformance](https://github.com/ThorFuchs/swift-swift-json/actions/workflows/conformance.yml)
+The [Conformance](https://github.com/bowtie-json-schema/swift-swift-json/actions/workflows/conformance.yml)
 workflow reruns all three on every change and every Monday against the latest
 suite. The required and annotation suites must pass; its job summary shows the
 current numbers and the suite commit.
@@ -66,7 +67,7 @@ JSON
 echo '{"name": "Ada", "age": 36}' > good.json
 echo '{"age": -1}' > bad.json
 
-bowtie validate -i ghcr.io/thorfuchs/swift-swift-json schema.json good.json bad.json \
+bowtie validate -i swift-swift-json schema.json good.json bad.json \
   | bowtie summary --format pretty
 ```
 
@@ -98,7 +99,8 @@ bowtie suite -i localhost/swift-swift-json --dialect 2020-12 suite/validation/te
 bowtie annotation-suite -i localhost/swift-swift-json --dialect 2020-12 suite/annotations/tests | bowtie summary
 ```
 
-Use `-i ghcr.io/thorfuchs/swift-swift-json` instead of building to test the
+Use `-i swift-swift-json`, Bowtie's short name for
+`ghcr.io/bowtie-json-schema/swift-swift-json`, instead of building to test the
 published image. Pushes to `main` publish it, tagged with the Swift-JSON version
 and `latest`.
 
